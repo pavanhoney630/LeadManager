@@ -14,7 +14,7 @@ const {authToken} = require("../middleware/lead.middleware");
 router.post("/create", createLead);
 
 // Get all leads
-router.get("/getAllLeads", authToken, getAllLeads);
+router.get("/getAllLeads", getAllLeads);
 
 // Get single lead by ID
 router.get("/getLeadById/:LeadId",authToken, getLeadById);

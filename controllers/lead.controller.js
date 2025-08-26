@@ -35,12 +35,7 @@ const createLead = async (req, res) => {
 // Get All Leads
 const getAllLeads = async (req, res) => {
   try {
-    if(!req.user){
-        res.status(401).json({
-            success:false,
-            message:"Token needed for access this resource"
-        })
-    }
+    
     const leads = await Lead.find().sort({ createdAt: -1 });
     res.json({ success: true, message:"All Leads fetched successfully ",leads });
   } catch (error) {
