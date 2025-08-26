@@ -68,17 +68,38 @@ const getLeadById = async (req, res) => {
 // Update Lead Status
 const updateLead = async (req, res) => {
   try {
-     if(!req.user){
-        res.status(401).json({
-            success:false,
-            message:"Token needed for access this resource"
-        })
+    // Check if user is authenticated
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Token needed to access this resource"
+      });
     }
-    const lead = await Lead.findByIdAndUpdate(req.params.LeadId, req.body);
-    if (!lead) return res.status(404).json({ success: false, message: "Lead not found" });
-    res.json({ success: true, message:"Lead updated successfully",lead });
+
+    // Only pick allowed fields from req.body
+    const allowedUpdates = {};
+    if (req.body.status) allowedUpdates.status = req.body.status;
+    if (req.body.message) allowedUpdates.message = req.body.message;
+
+    // Update the lead
+    const lead = await Lead.findByIdAndUpdate(
+      req.params.LeadId,
+      allowedUpdates,
+      { new: true } // Return the updated document
+    );
+
+    if (!lead) {
+      return res.status(404).json({ success: false, message: "Lead not found" });
+    }
+
+    res.json({
+      success: true,
+      message: "Lead updated successfully",
+      lead
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: "Failed to Update Lead" });
+    console.error("Failed to update lead:", error);
+    res.status(500).json({ success: false, message: "Failed to Update Lead", error: error.message });
   }
 };
 
